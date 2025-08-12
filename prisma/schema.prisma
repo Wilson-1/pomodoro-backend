@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(uuid())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  // Relaciones
+  pomodoroLogs    PomodoroLog[]
+  sessions        Session[]
+  pomodoroSessions PomodoroSession[]
+  sensorData      SensorData[]     // Nueva relación con datos de sensores
+}
+
+model PomodoroLog {
+  id        Int      @id @default(autoincrement())
+  completed Int
+  paused    Int
+  createdAt DateTime @default(now())
+  
+  // Relación con User
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id       Int      @id @default(autoincrement())
+  type     String   // 'work' or 'break'
+  duration Int      // duration in minutes
+  date     DateTime @default(now())
+  
+  // Relación con User
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PomodoroSession {
+  id           String   @id @default(uuid())
+  startTime    DateTime
+  endTime      DateTime
+  isCompleted  Boolean
+  pauseCount   Int
+  createdAt    DateTime @default(now())
+  
+  // Relación con User
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SensorData {
+  id          Int      @id @default(autoincrement())
+  deviceId    String   // ID del dispositivo en Thinger.io
+  resourceId  String   // ID del recurso (sensor)
+  sensorType  String   // Tipo de sensor (temperatura, humedad, etc.)
+  value       Float    // Valor del sensor
+  unit        String?  // Unidad de medida (°C, %, etc.)
+  timestamp   DateTime // Timestamp de Thinger.io
+  createdAt   DateTime @default(now())
+  
+  // Relación con User (opcional)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
