@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { ScheduleModule } from '@nestjs/schedule';
 import { ThingSpeakService } from './thinger.service';
 import { ThingSpeakController } from './thinger.controller';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   imports: [
     HttpModule,
-    ScheduleModule.forRoot(), // Para las tareas programadas
+    PrismaModule,
   ],
   controllers: [ThingSpeakController],
   providers: [ThingSpeakService],
